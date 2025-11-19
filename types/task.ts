@@ -1,4 +1,4 @@
-export type TaskStatus = 'todo' | 'inprogress' | 'done';
+export type TaskStatus = string; // Dynamic status based on column IDs
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 
 export interface StatusHistory {
@@ -10,7 +10,7 @@ export interface Task {
   _id: string;
   title: string;
   description: string;
-  status: TaskStatus;
+  status: TaskStatus; // Now can be any column ID
   priority: TaskPriority;
   order: number;
   tags?: string[];
@@ -19,13 +19,19 @@ export interface Task {
   updatedAt?: string;
 }
 
+export interface ColumnDef {
+  id: string;
+  title: string;
+  color?: string;
+  order: number;
+}
+
 export interface Column {
-  id: TaskStatus;
+  id: string;
   title: string;
   tasks: Task[];
-  color: string;
-  icon: string;
-  gradient: string;
+  color?: string;
+  order: number;
 }
 
 export interface TaskStats {

@@ -45,6 +45,14 @@ export const STATUS_CONFIG: Record<TaskStatus, {
   borderColor: string;
   gradient: string;
 }> = {
+  backlog: {
+    title: 'Backlog',
+    icon: '📝',
+    color: 'text-gray-700',
+    bgColor: 'bg-gray-50',
+    borderColor: 'border-gray-300',
+    gradient: 'from-gray-50 to-gray-100',
+  },
   todo: {
     title: 'To Do',
     icon: '📋',

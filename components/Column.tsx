@@ -4,88 +4,101 @@ import { Task } from '@/types/task';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import TaskCard from './TaskCard';
-import { Plus } from 'lucide-react';
-import { STATUS_CONFIG } from '@/lib/constants';
+import { Pencil, Trash2, Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface ColumnProps {
   id: string;
   title: string;
   tasks: Task[];
+  color?: string;
   onAddTask: () => void;
   onEditTask: (task: Task) => void;
   onDeleteTask: (id: string) => void;
+  onEditColumn?: () => void;
+  onDeleteColumn?: () => void;
 }
 
 export default function Column({
   id,
   title,
   tasks,
+  color = '#64748b',
   onAddTask,
   onEditTask,
   onDeleteTask,
+  onEditColumn,
+  onDeleteColumn,
 }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id });
 
-  const statusConfig = STATUS_CONFIG[id as keyof typeof STATUS_CONFIG];
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col h-full"
-    >
+    <div className="flex flex-col h-full bg-gray-50 rounded-lg overflow-hidden">
       {/* Column Header */}
-      <div className={`rounded-2xl p-4 mb-4 bg-gradient-to-br ${statusConfig.gradient} border-2 ${statusConfig.borderColor} shadow-sm`}>
+      <div 
+        className="px-4 py-3 border-b border-gray-200 bg-white"
+        style={{ 
+          borderTopColor: color,
+          borderTopWidth: '4px'
+        }}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-2xl">{statusConfig.icon}</span>
-            <h2 className={`font-bold text-lg ${statusConfig.color}`}>
-              {title}
-            </h2>
-            <motion.span
-              key={tasks.length}
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className={`min-w-[28px] h-7 flex items-center justify-center px-2 rounded-full text-sm font-bold ${statusConfig.bgColor} ${statusConfig.color} shadow-sm`}
-            >
-              {tasks.length}
-            </motion.span>
+            <div 
+              className="w-3 h-3 rounded-full" 
+              style={{ backgroundColor: color }}
+            />
+            <h2 className="font-semibold text-lg text-gray-900">{title}</h2>
+            <span className="text-sm text-gray-500 font-medium">
+              ({tasks.length})
+            </span>
           </div>
-          <motion.button
-            whileHover={{ scale: 1.05, rotate: 90 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={onAddTask}
-            className={`p-2 rounded-xl hover:bg-white/50 transition-all ${statusConfig.color} shadow-sm`}
-            title="Add task"
-          >
-            <Plus size={20} strokeWidth={3} />
-          </motion.button>
+          <div className="flex gap-1">
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={onAddTask}
+              className="p-1.5 text-gray-500 hover:text-green-600 transition-colors rounded hover:bg-green-50"
+              title="Add task to this column"
+            >
+              <Plus size={16} />
+            </motion.button>
+            {onEditColumn && (
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={onEditColumn}
+                className="p-1.5 text-gray-500 hover:text-blue-600 transition-colors rounded hover:bg-blue-50"
+                title="Edit column"
+              >
+                <Pencil size={16} />
+              </motion.button>
+            )}
+            {onDeleteColumn && (
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={onDeleteColumn}
+                className="p-1.5 text-gray-500 hover:text-red-600 transition-colors rounded hover:bg-red-50"
+                title="Delete column"
+              >
+                <Trash2 size={16} />
+              </motion.button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Tasks Container */}
       <div
         ref={setNodeRef}
-        className={`flex-1 overflow-y-auto rounded-2xl transition-all p-3 ${
-          isOver 
-            ? 'bg-gradient-to-br from-blue-50 to-blue-100 ring-2 ring-blue-300 ring-offset-2' 
-            : 'bg-gradient-to-br from-gray-50/50 to-gray-100/50'
+        className={`flex-1 p-4 overflow-y-auto transition-all ${
+          isOver ? 'bg-blue-50 ring-2 ring-blue-300' : ''
         }`}
-        style={{ minHeight: '400px' }}
+        style={{ minHeight: '500px' }}
       >
         <SortableContext items={tasks.map(t => t._id)} strategy={verticalListSortingStrategy}>
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{
-              visible: {
-                transition: {
-                  staggerChildren: 0.05
-                }
-              }
-            }}
-          >
+          <div className="space-y-3">
             {tasks.map((task) => (
               <TaskCard
                 key={task._id}
@@ -94,25 +107,23 @@ export default function Column({
                 onDelete={onDeleteTask}
               />
             ))}
-          </motion.div>
+          </div>
         </SortableContext>
         
-        {/* Empty State */}
         {tasks.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="flex flex-col items-center justify-center h-full text-center p-8"
-          >
-            <div className={`p-4 rounded-2xl ${statusConfig.bgColor} mb-3`}>
-              <span className="text-4xl opacity-50">{statusConfig.icon}</span>
-            </div>
-            <p className="text-sm font-medium text-gray-400">No tasks yet</p>
-            <p className="text-xs text-gray-400 mt-1">Drag a task here or click + to add one</p>
-          </motion.div>
+          <div className="flex flex-col items-center justify-center h-32 text-gray-400 text-sm">
+            <p>No tasks</p>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={onAddTask}
+              className="mt-3 px-4 py-2 bg-white border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 hover:text-gray-600 transition-all"
+            >
+              + Add a task
+            </motion.button>
+          </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

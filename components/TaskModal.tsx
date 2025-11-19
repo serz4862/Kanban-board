@@ -1,17 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Task, TaskPriority } from '@/types/task';
+import { Task, TaskPriority, ColumnDef } from '@/types/task';
 import { X, AlertCircle } from 'lucide-react';
-import { PRIORITY_CONFIG, STATUS_CONFIG } from '@/lib/constants';
+import { PRIORITY_CONFIG } from '@/lib/constants';
+import { useColumns } from '@/hooks/useColumns';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface TaskModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (title: string, description: string, status: Task['status'], priority: TaskPriority, tags: string[]) => void;
+  onSave: (title: string, description: string, status: string, priority: TaskPriority, tags: string[]) => void;
   task?: Task | null;
-  initialStatus?: Task['status'];
+  initialStatus?: string;
 }
 
 export default function TaskModal({
@@ -19,11 +20,12 @@ export default function TaskModal({
   onClose,
   onSave,
   task,
-  initialStatus = 'todo',
+  initialStatus = 'backlog',
 }: TaskModalProps) {
+  const { columns } = useColumns();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<Task['status']>(initialStatus);
+  const [status, setStatus] = useState<string>(initialStatus);
   const [priority, setPriority] = useState<TaskPriority>('medium');
   const [tagsInput, setTagsInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
@@ -194,26 +196,33 @@ export default function TaskModal({
               <label htmlFor="status" className="block text-sm font-semibold text-gray-700 mb-2">
                 Status Column
               </label>
-              <div className="grid grid-cols-3 gap-2">
-                {(Object.keys(STATUS_CONFIG) as Task['status'][]).map((s) => {
-                  const config = STATUS_CONFIG[s];
-                  const isSelected = status === s;
+              <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(120px, 1fr))` }}>
+                {columns.map((column) => {
+                  const isSelected = status === column.id;
                   
                   return (
                     <motion.button
-                      key={s}
+                      key={column.id}
                       type="button"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      onClick={() => setStatus(s)}
+                      onClick={() => setStatus(column.id)}
                       className={`p-3 rounded-xl text-sm font-semibold transition-all border-2 ${
                         isSelected
-                          ? `${config.bgColor} ${config.color} ${config.borderColor} shadow-md`
+                          ? 'shadow-md'
                           : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
                       }`}
+                      style={isSelected ? {
+                        backgroundColor: `${column.color}20`,
+                        borderColor: column.color,
+                        color: column.color,
+                      } : {}}
                     >
-                      <span className="block text-lg mb-1">{config.icon}</span>
-                      {config.title}
+                      <div 
+                        className="w-3 h-3 rounded-full mx-auto mb-1" 
+                        style={{ backgroundColor: column.color }}
+                      />
+                      {column.title}
                     </motion.button>
                   );
                 })}

@@ -1,14 +1,14 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface StatusHistory {
-  status: 'todo' | 'inprogress' | 'done';
+  status: string; // Dynamic column ID
   changedAt: Date;
 }
 
 export interface ITask extends Document {
   title: string;
   description: string;
-  status: 'todo' | 'inprogress' | 'done';
+  status: string; // Dynamic column ID (no longer restricted to enum)
   priority: 'low' | 'medium' | 'high' | 'urgent';
   order: number;
   tags?: string[];
@@ -31,8 +31,9 @@ const TaskSchema = new Schema<ITask>(
     },
     status: {
       type: String,
-      enum: ['todo', 'inprogress', 'done'],
-      default: 'todo',
+      required: true,
+      default: 'backlog',
+      // No enum - supports dynamic column IDs
     },
     priority: {
       type: String,
@@ -52,7 +53,8 @@ const TaskSchema = new Schema<ITask>(
         {
           status: {
             type: String,
-            enum: ['todo', 'inprogress', 'done'],
+            required: true,
+            // No enum - supports dynamic column IDs
           },
           changedAt: {
             type: Date,
@@ -68,5 +70,10 @@ const TaskSchema = new Schema<ITask>(
   }
 );
 
-export default mongoose.models.Task || mongoose.model<ITask>('Task', TaskSchema);
+// Clear the cached model if it exists to ensure we use the updated schema
+if (mongoose.models.Task) {
+  delete mongoose.models.Task;
+}
+
+export default mongoose.model<ITask>('Task', TaskSchema);
 
